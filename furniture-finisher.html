@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Furniture Finisher</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   VARIABLES
+═══════════════════════════════════════ */
+:root{
+  --br:#4a2c17;
+  --bd:#6b3a22;
+  --bm:#8d5524;
+  --bl:#c8956c;
+  --bg:#fdf6ee;
+  --card:#ffffff;
+  --border:#e8d5c0;
+  --text:#2a1a0a;
+  --muted:#8a7060;
+  --green:#1b6b52;
+  --red:#b92b27;
+  --gold:#c9a84c;
+  --wa:#25D366;
+  --sh:0 2px 16px rgba(74,44,23,.10);
+  --r:16px;
+}
+
+/* ═══════════════════════════════════════
+   RESET
+═══════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;font-size:16px;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero{
+  background:linear-gradient(160deg,#2a1a0a 0%,#6b3a22 50%,#8d5524 100%);
+  padding:36px 20px 42px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:'';
+  position:absolute;bottom:-1px;left:0;right:0;height:32px;
+  background:var(--bg);
+  clip-path:ellipse(55% 100% at 50% 100%);
+}
+.hero-glow{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 50%,rgba(201,168,76,.09) 0%,transparent 55%),
+    radial-gradient(circle at 80% 20%,rgba(255,255,255,.05) 0%,transparent 45%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;z-index:1;}
+.hero-icon{font-size:46px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));}
+.hero-title{
+  font-family:'Cinzel',serif;
+  font-size:clamp(20px,5.5vw,38px);
+  font-weight:900;
+  color:#fff;
+  letter-spacing:4px;
+  text-shadow:0 3px 12px rgba(0,0,0,.45);
+}
+.hero-line{
+  width:80px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:12px auto;
+}
+.hero-addr{font-size:13px;color:rgba(255,255,255,.75);letter-spacing:.4px;}
+.hero-phone{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(8px);
+  border-radius:30px;
+  padding:6px 20px;
+  font-size:14px;font-weight:800;
+  color:#fff;
+  margin-top:8px;
+}
+
+/* ═══════════════════════════════════════
+   WRAP
+═══════════════════════════════════════ */
+.wrap{max-width:860px;margin:0 auto;padding:24px 12px 70px;}
+
+/* ═══════════════════════════════════════
+   SECTION CARD
+═══════════════════════════════════════ */
+.sec{
+  background:var(--card);
+  border-radius:var(--r);
+  box-shadow:var(--sh);
+  margin-bottom:18px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.sec-head{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 18px;
+  background:linear-gradient(90deg,#fdf0e4,#fff9f4);
+  border-bottom:1px solid var(--border);
+}
+.sec-icon{
+  width:30px;height:30px;
+  background:linear-gradient(135deg,var(--bd),var(--bm));
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+}
+.sec-title{
+  font-family:'Cinzel',serif;
+  font-size:13px;font-weight:700;
+  color:var(--br);letter-spacing:.5px;
+}
+.sec-body{padding:18px 16px;}
+
+/* ═══════════════════════════════════════
+   FORM GRIDS
+═══════════════════════════════════════ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:500px){.g2{grid-template-columns:1fr;gap:12px;}}
+
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{
+  font-size:11px;font-weight:800;
+  color:var(--muted);
+  text-transform:uppercase;letter-spacing:.7px;
+}
+
+/* ═══════════════════════════════════════
+   INPUTS
+   CRITICAL: All inputs use font-size:16px
+   to prevent iOS zoom. Number fields use
+   type="text" + inputmode to avoid iOS bugs.
+═══════════════════════════════════════ */
+.inp,
+input[type="text"].inp,
+input[type="date"].inp,
+select.inp,
+textarea.inp{
+  width:100%;
+  padding:12px 14px;
+  border-radius:10px;
+  border:1.5px solid var(--border);
+  font-family:'Nunito',sans-serif;
+  font-size:16px;
+  color:var(--text);
+  background:#fdfaf6;
+  -webkit-appearance:none;
+  appearance:none;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.inp:focus{
+  border-color:var(--bm);
+  box-shadow:0 0 0 3px rgba(141,85,36,.12);
+  background:#fff;
+}
+.inp::placeholder{color:#c0b0a0;font-size:14px;}
+
+select.inp{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7060' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:34px;
+  cursor:pointer;
+}
+textarea.inp{resize:vertical;min-height:76px;line-height:1.6;}
+
+/* ═══════════════════════════════════════
+   UNIT BAR
+═══════════════════════════════════════ */
+.unit-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:#fdf0e4;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 14px;
+  margin-bottom:14px;
+}
+.unit-bar label{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;}
+.unit-bar select.inp{
+  width:auto;padding:8px 32px 8px 12px;
+  font-size:14px;background-color:#fff;flex-shrink:0;
+}
+.unit-hint{font-size:11px;color:var(--muted);font-style:italic;}
+
+/* ═══════════════════════════════════════
+   TABLE
+═══════════════════════════════════════ */
+.tbl-wrap{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border-radius:12px;
+  border:1px solid var(--border);
+}
+table{width:100%;border-collapse:collapse;min-width:500px;}
+
+thead{background:linear-gradient(90deg,var(--br),var(--bm));}
+th{
+  color:#fff;
+  padding:10px 7px;
+  font-size:11px;font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  white-space:nowrap;
+  text-align:center;
+}
+th.th-name{text-align:left;padding-left:12px;}
+
+td{
+  padding:5px 4px;
+  border-bottom:1px solid #f0e5d8;
+  vertical-align:middle;
+  text-align:center;
+}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:nth-child(even) td{background:#fdf8f3;}
+
+/* Table inputs */
+.ti{
+  width:100%;
+  padding:8px 6px;
+  border-radius:7px;
+  border:1.5px solid var(--border);
+  font-family:'Nunito',sans-serif;
+  font-size:14px;
+  text-align:center;
+  color:var(--text);
+  background:#fdfaf6;
+  -webkit-appearance:none;
+  appearance:none;
+  outline:none;
+  transition:border-color .2s;
+  min-width:48px;
+}
+.ti:focus{border-color:var(--bm);background:#fff;}
+.ti::placeholder{color:#c5b8ae;font-size:12px;}
+.ti-name{text-align:left;min-width:100px;padding-left:8px;}
+
+.row-total{
+  font-weight:800;font-size:13px;
+  color:var(--br);
+  white-space:nowrap;
+  padding:5px 8px !important;
+}
+.del-btn{
+  background:#fff0f0;
+  border:1.5px solid #f5c5c4;
+  color:var(--red);
+  border-radius:7px;
+  padding:7px 9px;
+  font-size:12px;font-weight:800;
+  cursor:pointer;
+  -webkit-appearance:none;
+  outline:none;
+  white-space:nowrap;
+  transition:background .15s,transform .12s;
+  touch-action:manipulation;
+}
+.del-btn:active{background:#fdd;transform:scale(.93);}
+
+/* ═══════════════════════════════════════
+   STATS
+═══════════════════════════════════════ */
+.stats-row{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+  margin-bottom:16px;
+}
+@media(max-width:520px){.stats-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:320px){.stats-row{grid-template-columns:1fr;}}
+
+.stat{border-radius:12px;padding:13px 14px;border:1px solid var(--border);}
+.stat-a{background:linear-gradient(135deg,#fdf0e4,#fde8d0);}
+.stat-b{background:linear-gradient(135deg,#edf7f3,#d4f0e6);}
+.stat-c{background:linear-gradient(135deg,#fdf6e3,#fdeec4);}
+.stat-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;}
+.stat-a .stat-lbl{color:var(--muted);}
+.stat-b .stat-lbl{color:#1b6b52;}
+.stat-c .stat-lbl{color:#8a6820;}
+.stat-val{font-family:'Cinzel',serif;font-size:19px;font-weight:700;line-height:1.2;word-break:break-all;}
+.stat-a .stat-val{color:var(--br);}
+.stat-b .stat-val{color:var(--green);}
+.stat-c .stat-val{color:#7a5c1a;}
+.stat-sub{font-size:10px;font-weight:600;opacity:.65;margin-top:3px;}
+
+/* ═══════════════════════════════════════
+   LABOUR ROW
+═══════════════════════════════════════ */
+.lab-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;
+}
+@media(max-width:480px){.lab-row{grid-template-columns:1fr;}}
+
+.cost-box{
+  background:linear-gradient(135deg,#fdf6e3,#fdeec4);
+  border-radius:12px;
+  border:1px solid #e8d080;
+  padding:14px;
+}
+.cost-lbl{font-size:10px;font-weight:800;color:#8a6820;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;}
+.cost-val{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:#7a5c1a;word-break:break-all;}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn-bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;}
+.btn{
+  flex:1;min-width:120px;
+  padding:15px 12px;
+  border:none;border-radius:12px;
+  font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:800;
+  color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 4px 14px rgba(0,0,0,.14);
+  -webkit-appearance:none;outline:none;
+  touch-action:manipulation;
+  transition:transform .15s,opacity .15s;
+  letter-spacing:.2px;
+}
+.btn:active{transform:scale(.95);opacity:.88;}
+.btn-add{background:linear-gradient(135deg,#4a2c17,#8d5524);}
+.btn-pdf{background:linear-gradient(135deg,#1a3a6b,#1e70c0);}
+.btn-wa{background:linear-gradient(135deg,#075e54,#25D366);}
+.btn-clr{background:linear-gradient(135deg,#4a5568,#718096);}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:26px;left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:var(--br);color:#fff;
+  padding:12px 24px;border-radius:40px;
+  font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:700;
+  z-index:9999;pointer-events:none;
+  white-space:nowrap;max-width:90vw;text-align:center;
+  box-shadow:0 6px 24px rgba(0,0,0,.25);
+  transition:transform .36s cubic-bezier(.34,1.56,.64,1);
+}
+#toast.on{transform:translateX(-50%) translateY(0);}
+
+/* ═══════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════ */
+#spin{
+  display:none;position:fixed;inset:0;
+  background:rgba(253,246,238,.88);
+  z-index:9990;
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  backdrop-filter:blur(6px);
+}
+#spin.on{display:flex;}
+.spin-ring{
+  width:50px;height:50px;
+  border:5px solid var(--border);
+  border-top-color:var(--bm);
+  border-radius:50%;
+  animation:rot .72s linear infinite;
+}
+@keyframes rot{to{transform:rotate(360deg);}}
+.spin-lbl{font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--br);}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+.footer{text-align:center;font-size:12px;color:var(--muted);padding:16px 0 8px;}
+</style>
+</head>
+<body>
+
+<!-- SPINNER -->
+<div id="spin">
+  <div class="spin-ring"></div>
+  <div class="spin-lbl" id="spinLbl">Generating PDF…</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-icon">🪵</div>
+    <div class="hero-title">FURNITURE FINISHER</div>
+    <div class="hero-line"></div>
+    <div class="hero-addr">Deodar, Vav, Tharad, Gujarat</div>
+    <div class="hero-phone">📞 &nbsp;9601922676</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- CUSTOMER DETAILS -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon">👤</div>
+      <div class="sec-title">Estimate Details</div>
+    </div>
+    <div class="sec-body">
+      <div class="g2">
+        <div class="fg">
+          <label>Party Name</label>
+          <input class="inp" type="text" id="partyName" placeholder="Customer / Party Name" autocomplete="off" autocorrect="off" autocapitalize="words"/>
+        </div>
+        <div class="fg">
+          <label>Date</label>
+          <input class="inp" type="date" id="dateField"/>
+        </div>
+        <div class="fg">
+          <label>Phone (Optional)</label>
+          <input class="inp" type="text" id="partyPhone" placeholder="e.g. 9876543210" inputmode="tel" autocomplete="off" autocorrect="off"/>
+        </div>
+        <div class="fg">
+          <label>Estimate No.</label>
+          <input class="inp" type="text" id="estNo" placeholder="e.g. FF-001" autocomplete="off"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEMS -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon">📐</div>
+      <div class="sec-title">Item Measurements</div>
+    </div>
+    <div class="sec-body">
+
+      <div class="unit-bar">
+        <label>Unit:</label>
+        <select class="inp" id="unitSel" onchange="unitChange()">
+          <option value="ft">Feet (ft)</option>
+          <option value="in">Inches (in)</option>
+          <option value="cm">Centimetres (cm)</option>
+          <option value="m">Metres (m)</option>
+        </select>
+        <span class="unit-hint">Width × Height × Depth × Qty</span>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="th-name" style="min-width:110px">Item Name</th>
+              <th id="thQ">Qty</th>
+              <th id="thW">W (ft)</th>
+              <th id="thH">H (ft)</th>
+              <th id="thD">D (ft)</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOTALS -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon">💰</div>
+      <div class="sec-title">Totals &amp; Labour</div>
+    </div>
+    <div class="sec-body">
+
+      <div class="stats-row">
+        <div class="stat stat-a">
+          <div class="stat-lbl">Total Measurement</div>
+          <div class="stat-val" id="dTotal">0.00</div>
+          <div class="stat-sub" id="dUnit">ft³</div>
+        </div>
+        <div class="stat stat-b">
+          <div class="stat-lbl">Total Items</div>
+          <div class="stat-val" id="dItems">0</div>
+          <div class="stat-sub">rows</div>
+        </div>
+        <div class="stat stat-c">
+          <div class="stat-lbl">Labour Cost</div>
+          <div class="stat-val" id="dCost">₹0</div>
+          <div class="stat-sub">total</div>
+        </div>
+      </div>
+
+      <div class="lab-row">
+        <div class="fg">
+          <label>Labour Rate (₹ per unit)</label>
+          <!-- type="text" + inputmode="decimal" = safest on iOS -->
+          <input class="inp" type="text" id="rateInp" placeholder="e.g. 150" inputmode="decimal" autocomplete="off" autocorrect="off" oninput="recalc()"/>
+        </div>
+        <div class="cost-box">
+          <div class="cost-lbl">Total Labour Cost</div>
+          <div class="cost-val" id="dCost2">₹0.00</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NOTE -->
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-icon">📝</div>
+      <div class="sec-title">Note / Terms</div>
+    </div>
+    <div class="sec-body">
+      <textarea class="inp" id="noteInp" placeholder="Payment terms, delivery date, remarks…"></textarea>
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-bar">
+    <button class="btn btn-add" onclick="addRow()">＋ Add Item</button>
+    <button class="btn btn-pdf" onclick="savePDF()">⬇ Save PDF</button>
+    <button class="btn btn-wa"  onclick="shareWA()">💬 WhatsApp</button>
+    <button class="btn btn-clr" onclick="clearAll()">↺ Clear</button>
+  </div>
+
+  <div class="footer">Furniture Finisher © 2025 · Deodar, Gujarat · 9601922676</div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+var RID = 0; // row counter
+
+(function init(){
+  // Set today's date
+  var now = new Date();
+  var y   = now.getFullYear();
+  var mo  = String(now.getMonth()+1).padStart(2,'0');
+  var d   = String(now.getDate()).padStart(2,'0');
+  document.getElementById('dateField').value = y+'-'+mo+'-'+d;
+
+  // Auto estimate number
+  try{
+    var prev = parseInt(localStorage.getItem('ff_est')||'0');
+    document.getElementById('estNo').value = 'FF-'+String(prev+1).padStart(3,'0');
+  }catch(e){}
+
+  addRow();
+  updateHeaders();
+})();
+
+/* ════════════════════════════════════════
+   UNIT HELPERS
+════════════════════════════════════════ */
+function getUnit(){ return document.getElementById('unitSel').value; }
+
+function unitChange(){
+  updateHeaders();
+  recalc();
+}
+
+function updateHeaders(){
+  var u = getUnit();
+  document.getElementById('thQ').textContent = 'Qty';
+  document.getElementById('thW').textContent = 'W ('+u+')';
+  document.getElementById('thH').textContent = 'H ('+u+')';
+  document.getElementById('thD').textContent = 'D ('+u+')';
+  document.getElementById('dUnit').textContent = u+'\u00b3';
+}
+
+/* ════════════════════════════════════════
+   ADD ROW
+   NOTE: All numeric cells use type="text" +
+   inputmode="decimal" — this is the ONLY
+   reliable way to get numeric keyboard on
+   iOS without zoom or Safari bugs.
+════════════════════════════════════════ */
+function addRow(){
+  RID++;
+  var id = RID;
+  var tr = document.createElement('tr');
+  tr.id = 'r'+id;
+  tr.innerHTML =
+    '<td style="padding:5px 5px 5px 8px"><input class="ti ti-name" type="text" placeholder="e.g. Wardrobe" autocorrect="off" autocomplete="off"/></td>'+
+    '<td><input class="ti" type="text" inputmode="decimal" placeholder="1" value="1" oninput="calcRow('+id+')" autocomplete="off"/></td>'+
+    '<td><input class="ti" type="text" inputmode="decimal" placeholder="0" value="" oninput="calcRow('+id+')" autocomplete="off"/></td>'+
+    '<td><input class="ti" type="text" inputmode="decimal" placeholder="0" value="" oninput="calcRow('+id+')" autocomplete="off"/></td>'+
+    '<td><input class="ti" type="text" inputmode="decimal" placeholder="0" value="" oninput="calcRow('+id+')" autocomplete="off"/></td>'+
+    '<td class="row-total" id="rt'+id+'">0.00</td>'+
+    '<td style="padding:5px"><button class="del-btn" onclick="delRow('+id+')">✕</button></td>';
+  document.getElementById('tbody').appendChild(tr);
+  // Focus item name on desktop only
+  if(window.innerWidth > 640){
+    try{ tr.querySelector('.ti-name').focus(); }catch(e){}
+  }
+}
+
+/* ════════════════════════════════════════
+   PARSE NUMBER SAFELY (handles blank/comma)
+════════════════════════════════════════ */
+function num(inp){
+  if(!inp) return 0;
+  var v = typeof inp === 'string' ? inp : (inp.value||'');
+  var n = parseFloat(v.replace(/,/g,''));
+  return (isNaN(n)||n<0) ? 0 : n;
+}
+
+/* ════════════════════════════════════════
+   CALC SINGLE ROW
+════════════════════════════════════════ */
+function calcRow(id){
+  var tr = document.getElementById('r'+id);
+  if(!tr) return;
+  var inputs = tr.querySelectorAll('.ti');
+  // inputs[0]=name, [1]=qty, [2]=w, [3]=h, [4]=d
+  var qty = num(inputs[1]);
+  var w   = num(inputs[2]);
+  var h   = num(inputs[3]);
+  var d   = num(inputs[4]);
+  var tot = qty * w * h * d;
+  document.getElementById('rt'+id).textContent = tot.toFixed(2);
+  recalc();
+}
+
+/* ════════════════════════════════════════
+   RECALCULATE TOTALS
+════════════════════════════════════════ */
+function recalc(){
+  var grand = 0;
+  document.querySelectorAll('.row-total').forEach(function(td){
+    grand += parseFloat(td.textContent)||0;
+  });
+  var items = document.querySelectorAll('#tbody tr').length;
+  var rate  = num(document.getElementById('rateInp').value);
+  var cost  = grand * rate;
+  var costFmt = '\u20b9'+cost.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  document.getElementById('dTotal').textContent = grand.toFixed(2);
+  document.getElementById('dItems').textContent = items;
+  document.getElementById('dCost').textContent  = costFmt;
+  document.getElementById('dCost2').textContent = costFmt;
+}
+
+/* ════════════════════════════════════════
+   DELETE ROW
+════════════════════════════════════════ */
+function delRow(id){
+  if(document.getElementById('tbody').rows.length<=1){
+    showToast('Keep at least one item.');
+    return;
+  }
+  var tr = document.getElementById('r'+id);
+  if(tr) tr.remove();
+  recalc();
+}
+
+/* ════════════════════════════════════════
+   CLEAR ALL
+════════════════════════════════════════ */
+function clearAll(){
+  if(!confirm('Reset everything?')) return;
+  document.getElementById('tbody').innerHTML='';
+  ['partyName','partyPhone','noteInp','rateInp'].forEach(function(id){
+    document.getElementById(id).value='';
+  });
+  RID=0;
+  addRow();
+  recalc();
+  showToast('Cleared ✓');
+}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+var _tt;
+function showToast(msg,dur){
+  dur=dur||2800;
+  var el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('on');
+  clearTimeout(_tt);
+  _tt=setTimeout(function(){el.classList.remove('on');},dur);
+}
+
+/* ════════════════════════════════════════
+   SPINNER
+════════════════════════════════════════ */
+function showSpin(t){ document.getElementById('spinLbl').textContent=t||'Please wait…'; document.getElementById('spin').classList.add('on'); }
+function hideSpin(){ document.getElementById('spin').classList.remove('on'); }
+
+/* ════════════════════════════════════════
+   COLLECT ALL DATA
+════════════════════════════════════════ */
+function getData(){
+  var unit = getUnit();
+  var rows = [];
+  document.querySelectorAll('#tbody tr').forEach(function(tr,i){
+    var inputs = tr.querySelectorAll('.ti');
+    rows.push({
+      no   : i+1,
+      name : (inputs[0].value||'').trim()||'—',
+      qty  : (inputs[1].value||'1').trim()||'1',
+      w    : (inputs[2].value||'0').trim()||'0',
+      h    : (inputs[3].value||'0').trim()||'0',
+      d    : (inputs[4].value||'0').trim()||'0',
+      tot  : tr.querySelector('.row-total').textContent
+    });
+  });
+
+  var grand = parseFloat(document.getElementById('dTotal').textContent)||0;
+  var rate  = num(document.getElementById('rateInp').value);
+  var cost  = grand * rate;
+
+  // Format date for display
+  var dateRaw = document.getElementById('dateField').value||'';
+  var dateDisp = '—';
+  if(dateRaw){
+    try{
+      var p = dateRaw.split('-');
+      var mns=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      dateDisp = p[2]+' '+mns[parseInt(p[1],10)-1]+' '+p[0];
+    }catch(e){ dateDisp=dateRaw; }
+  }
+
+  return{
+    party   : (document.getElementById('partyName').value||'').trim()||'—',
+    phone   : (document.getElementById('partyPhone').value||'').trim(),
+    estNo   : (document.getElementById('estNo').value||'').trim(),
+    dateRaw : dateRaw,
+    dateDisp: dateDisp,
+    note    : (document.getElementById('noteInp').value||'').trim(),
+    unit    : unit,
+    rows    : rows,
+    grand   : grand,
+    rate    : rate,
+    cost    : cost,
+    costStr : cost.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})
+  };
+}
+
+/* ════════════════════════════════════════
+   SAVE PDF
+   ─────────────────────────────────────
+   Uses PURE jsPDF drawing API — reads
+   actual JavaScript data values, NOT DOM
+   screenshots. This guarantees all fields
+   appear correctly on every device.
+════════════════════════════════════════ */
+function savePDF(){
+  showSpin('Building PDF…');
+
+  // Save estimate counter
+  try{
+    var n=parseInt((document.getElementById('estNo').value||'FF-001').replace(/\D/g,''))||1;
+    localStorage.setItem('ff_est',n);
+  }catch(e){}
+
+  // Small delay so spinner paints before heavy work
+  setTimeout(function(){
+    try{
+      doPDF();
+    }catch(err){
+      hideSpin();
+      console.error(err);
+      showToast('PDF Error: '+err.message);
+    }
+  }, 60);
+}
+
+function doPDF(){
+  var d   = getData();
+  var doc = new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+
+  var PW=210, PH=297;
+  var ML=12, MR=12;
+  var CW=PW-ML-MR; // 186mm
+
+  var y=0;
+
+  /* ── helpers ── */
+  function newPage(need){
+    if(y+(need||10) > PH-14){
+      doc.addPage();
+      y=14;
+      // Repeat mini-header on new pages
+      doc.setFillColor(74,44,23);
+      doc.rect(0,0,PW,8,'F');
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(7);
+      doc.setTextColor(255,220,170);
+      doc.text('FURNITURE FINISHER  ·  Deodar, Gujarat  ·  9601922676',PW/2,5.5,{align:'center'});
+      y=12;
+    }
+  }
+
+  function setColor(r,g,b){ doc.setTextColor(r,g,b); }
+  function setFill(r,g,b){ doc.setFillColor(r,g,b); }
+  function setDraw(r,g,b){ doc.setDrawColor(r,g,b); }
+  function bold(sz){ doc.setFont('helvetica','bold'); doc.setFontSize(sz); }
+  function normal(sz){ doc.setFont('helvetica','normal'); doc.setFontSize(sz); }
+
+  /* ══ HEADER BACKGROUND ══ */
+  setFill(42,26,10);  doc.rect(0,0,PW,14,'F');
+  setFill(107,58,34); doc.rect(0,14,PW,16,'F');
+  setFill(141,85,36); doc.rect(0,26,PW,10,'F');
+
+  // Title
+  bold(20); setColor(255,255,255);
+  doc.text('FURNITURE FINISHER',PW/2,13,{align:'center'});
+
+  // Sub
+  normal(8.5); setColor(220,195,165);
+  doc.text('Deodar, Vav, Tharad, Gujarat',PW/2,21,{align:'center'});
+  doc.text('Phone: 9601922676',PW/2,27,{align:'center'});
+
+  // Gold rule
+  setDraw(201,168,76); doc.setLineWidth(0.5);
+  doc.line(ML,33,PW-MR,33);
+
+  y=38;
+
+  /* ══ PARTY / DATE BAR ══ */
+  setFill(253,240,228); doc.setDrawColor(232,213,192); doc.setLineWidth(0.3);
+  doc.roundedRect(ML,y,CW,24,3,3,'FD');
+
+  // Party label + value
+  bold(8); setColor(138,100,70);
+  doc.text('PARTY NAME',ML+4,y+6);
+  bold(12); setColor(42,26,10);
+  doc.text(d.party,ML+4,y+14);
+  if(d.phone){
+    normal(8); setColor(100,80,60);
+    doc.text('Ph: '+d.phone,ML+4,y+20);
+  }
+
+  // Right side — date & est no
+  bold(8); setColor(138,100,70);
+  doc.text('DATE',PW-MR-52,y+6);
+  normal(10); setColor(42,26,10);
+  doc.text(d.dateDisp,PW-MR-52,y+14);
+  if(d.estNo){
+    bold(8); setColor(138,100,70);
+    doc.text('EST NO',PW-MR-52,y+20.5);
+    normal(8); setColor(42,26,10);
+    doc.text(d.estNo,PW-MR-28,y+20.5);
+  }
+
+  y+=30;
+
+  /* ══ TABLE HEADER ══ */
+  // Column definitions (widths must sum to CW=186)
+  var cols=[
+    {h:'#',          w:8,  al:'center'},
+    {h:'Item Name',  w:56, al:'left'},
+    {h:'Qty',        w:16, al:'center'},
+    {h:'W('+d.unit+')',w:22,al:'center'},
+    {h:'H('+d.unit+')',w:22,al:'center'},
+    {h:'D('+d.unit+')',w:22,al:'center'},
+    {h:'Total',      w:CW-(8+56+16+22+22+22), al:'right'}
+  ];
+  // last col = 186 - 146 = 40
+
+  setFill(74,44,23);
+  doc.roundedRect(ML,y,CW,9,2,2,'F');
+
+  bold(7.5); setColor(255,255,255);
+  var cx=ML;
+  cols.forEach(function(c){
+    var tx = c.al==='center'?cx+c.w/2 : c.al==='right'?cx+c.w-2 : cx+2;
+    doc.text(c.h,tx,y+6,{align:c.al==='left'?'left':c.al});
+    cx+=c.w;
+  });
+  y+=9;
+
+  /* ══ TABLE ROWS ══ */
+  doc.setLineWidth(0.15);
+  d.rows.forEach(function(row,i){
+    newPage(9);
+    // Row bg
+    if(i%2===1){ setFill(253,248,243); doc.rect(ML,y,CW,8,'F'); }
+    // Bottom border
+    setDraw(232,213,192); doc.line(ML,y+8,ML+CW,y+8);
+
+    var vals=[
+      String(row.no),
+      row.name,
+      row.qty,
+      row.w,
+      row.h,
+      row.d,
+      row.tot
+    ];
+
+    normal(8.5); setColor(42,26,10);
+    cx=ML;
+    cols.forEach(function(c,ci){
+      var v=vals[ci]||'';
+      // Trim long item names
+      if(ci===1 && v.length>26) v=v.substring(0,24)+'\u2026';
+      var tx = c.al==='center'?cx+c.w/2 : c.al==='right'?cx+c.w-2 : cx+2;
+      if(ci===cols.length-1){ bold(8.5); setColor(74,44,23); }
+      doc.text(v,tx,y+5.5,{align:c.al==='left'?'left':c.al});
+      if(ci===cols.length-1){ normal(8.5); setColor(42,26,10); }
+      cx+=c.w;
+    });
+    y+=8;
+  });
+
+  y+=7;
+
+  /* ══ GRAND TOTAL BOX ══ */
+  newPage(14);
+  setFill(253,240,228); setDraw(200,160,108); doc.setLineWidth(0.5);
+  doc.roundedRect(ML,y,CW,13,3,3,'FD');
+
+  bold(9); setColor(100,70,40);
+  doc.text('TOTAL MEASUREMENT',ML+4,y+8);
+  bold(13); setColor(74,44,23);
+  doc.text(d.grand.toFixed(2)+' '+d.unit+'\u00b3',PW-MR-3,y+8,{align:'right'});
+
+  y+=18;
+
+  /* ══ LABOUR BOXES ══ */
+  if(d.rate>0){
+    newPage(14);
+    var hw=(CW-6)/2;
+
+    // Rate box
+    setFill(237,247,243); setDraw(178,223,219); doc.setLineWidth(0.3);
+    doc.roundedRect(ML,y,hw,13,2,2,'FD');
+    bold(7); setColor(27,107,82);
+    doc.text('LABOUR RATE',ML+3,y+5);
+    bold(10); setColor(14,90,68);
+    doc.text('\u20b9'+d.rate.toLocaleString('en-IN')+' / '+d.unit+'\u00b3',ML+3,y+11);
+
+    // Cost box
+    var hx=ML+hw+6;
+    setFill(253,246,227); setDraw(201,168,76); doc.setLineWidth(0.3);
+    doc.roundedRect(hx,y,hw,13,2,2,'FD');
+    bold(7); setColor(138,104,32);
+    doc.text('TOTAL LABOUR COST',hx+3,y+5);
+    bold(11); setColor(100,76,18);
+    doc.text('\u20b9'+d.costStr,hx+3,y+11);
+
+    y+=18;
+  }
+
+  /* ══ NOTE ══ */
+  if(d.note){
+    newPage(20);
+    var noteLines=doc.splitTextToSize(d.note,CW-10);
+    var nh=noteLines.length*5+12;
+    newPage(nh);
+
+    setFill(250,250,248); setDraw(141,85,36); doc.setLineWidth(0.4);
+    doc.roundedRect(ML,y,CW,nh,3,3,'F');
+    doc.line(ML+1,y+2,ML+1,y+nh-2);
+
+    bold(7); setColor(141,85,36);
+    doc.text('NOTE / TERMS',ML+5,y+5.5);
+    normal(8.5); setColor(42,26,10);
+    doc.text(noteLines,ML+5,y+11);
+    y+=nh+8;
+  }
+
+  /* ══ FOOTER ══ */
+  newPage(18);
+  setFill(74,44,23);
+  doc.roundedRect(ML,y,CW,15,3,3,'F');
+  bold(9); setColor(255,255,255);
+  doc.text('Thank you for your business!',PW/2,y+7,{align:'center'});
+  normal(7.5); setColor(220,195,165);
+  doc.text('Furniture Finisher · Deodar, Gujarat · 9601922676',PW/2,y+12,{align:'center'});
+  y+=19;
+
+  normal(7); setColor(180,160,140);
+  doc.text('This is a computer-generated estimate.',PW/2,y,{align:'center'});
+
+  /* ══ PAGE NUMBERS ══ */
+  var tp=doc.internal.getNumberOfPages();
+  for(var p=1;p<=tp;p++){
+    doc.setPage(p);
+    normal(7); setColor(180,160,140);
+    doc.text('Page '+p+' of '+tp, PW-MR, PH-5, {align:'right'});
+  }
+
+  /* ══ OUTPUT ══ */
+  var pClean = d.party.replace(/[^\w\s]/g,'').replace(/\s+/g,'-').substring(0,18)||'Estimate';
+  var fname  = 'FF-'+pClean+'-'+(d.dateRaw||'').replace(/-/g,'')+'.pdf';
+
+  var isIOS    = /iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+  var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+  if(isIOS){
+    /* iOS: open data URI in new window so user can
+       use Share → Save to Files */
+    var uri = doc.output('datauristring');
+    var w2  = window.open('','_blank');
+    if(w2){
+      w2.document.write(
+        '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"/>'+
+        '<title>'+fname+'</title></head>'+
+        '<body style="margin:0;background:#1a1a1a;font-family:sans-serif">'+
+        '<div style="padding:16px;text-align:center">'+
+        '<p style="color:#fff;font-size:15px;margin-bottom:10px">📄 <b>'+fname+'</b></p>'+
+        '<p style="color:#bbb;font-size:13px">Tap Share → <b>Save to Files</b> or <b>Open in…</b></p>'+
+        '<a href="'+uri+'" download="'+fname+'" style="display:inline-block;margin-top:12px;padding:10px 24px;background:#8d5524;color:#fff;border-radius:20px;text-decoration:none;font-weight:700;font-size:14px">⬇ Download PDF</a>'+
+        '</div>'+
+        '<embed src="'+uri+'" type="application/pdf" width="100%" style="height:calc(100vh - 120px)"/>'+
+        '</body></html>'
+      );
+      w2.document.close();
+    } else {
+      // Popup blocked fallback
+      var blob=doc.output('blob');
+      var burl=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=burl; a.download=fname; a.target='_blank';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(burl); },600);
+    }
+  } else {
+    doc.save(fname);
+  }
+
+  hideSpin();
+  showToast('PDF ready! \u2713');
+}
+
+/* ════════════════════════════════════════
+   WHATSAPP SHARE
+════════════════════════════════════════ */
+function shareWA(){
+  var d=getData();
+  var lines=[
+    '\uD83E\uDE99 *FURNITURE FINISHER*',
+    'Deodar, Vav, Tharad, Gujarat | \uD83D\uDCDE 9601922676',
+    '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501',
+    '*Party:* '+d.party
+  ];
+  if(d.phone)  lines.push('*Phone:* '+d.phone);
+  lines.push('*Date:*  '+d.dateDisp);
+  if(d.estNo)  lines.push('*Est No:* '+d.estNo);
+  lines.push('\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501');
+  lines.push('*ITEMS:*');
+  d.rows.forEach(function(r){
+    lines.push('  '+r.no+'. '+r.name+' (Qty:'+r.qty+', '+r.w+'\u00d7'+r.h+'\u00d7'+r.d+' '+d.unit+') \u2192 *'+r.tot+' '+d.unit+'\u00b3*');
+  });
+  lines.push('\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501');
+  lines.push('*Total:* '+d.grand.toFixed(2)+' '+d.unit+'\u00b3');
+  if(d.rate>0){
+    lines.push('*Rate:*  \u20b9'+d.rate.toLocaleString('en-IN')+' / '+d.unit+'\u00b3');
+    lines.push('*Labour Cost:* \u20b9'+d.costStr);
+  }
+  if(d.note) lines.push('\uD83D\uDCDD '+d.note);
+  lines.push('\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501');
+  lines.push('Thank you! \uD83D\uDE4F');
+
+  var ph  = d.phone ? '91'+d.phone.replace(/\D/g,'') : '';
+  var url = 'https://wa.me/'+ph+'?text='+encodeURIComponent(lines.join('\n'));
+  window.open(url,'_blank');
+}
+</script>
+</body>
+</html>
